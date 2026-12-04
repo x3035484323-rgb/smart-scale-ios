@@ -89,8 +89,8 @@ struct MetricDetailView: View {
     private var inRange: Bool { band.contains(value) }
 
     private var stateText: String {
-        if value < band.lowerBoundBound { return "低于推荐范围，先补上来" }
-        if value > band.upperBoundBound { return "高于推荐范围，需要调整" }
+        if value < band.lowerBound { return "低于推荐范围，先补上来" }
+        if value > band.upperBound { return "高于推荐范围，需要调整" }
         return "在推荐范围内，保持住"
     }
 
@@ -150,8 +150,8 @@ enum MetricKind: String, CaseIterable, Identifiable {
 
     /// 按当前落点给不同建议（偏高 / 标准 / 偏低）
     func tips(for value: Double, band: ClosedRange<Double>, male: Bool) -> [String] {
-        if value < band.lowerBoundBound { return lowTips }
-        if value > band.upperBoundBound { return highTips }
+        if value < band.lowerBound { return lowTips }
+        if value > band.upperBound { return highTips }
         return normalTips
     }
 
