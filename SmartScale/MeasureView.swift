@@ -190,9 +190,7 @@ struct MeasureView: View {
                 }
             }
             .navigationTitle("体重秤")
-            .task {
-                healthOK = await HealthStore.shared.requestAuthorization()
-            }
+            // 启动时不请求健康权限：免费签名会被剥掉 HealthKit entitlement，一请求就闪退
             .onAppear {
                 scale.profileChannel = profileStore.profile.adcChannel
             }
@@ -224,7 +222,7 @@ struct MeasureView: View {
                 } else if let w = scale.weightKg, let id = memberStore.activeID {
                     memberStore.updateWeight(w, for: id)
                 }
-                guard autoSave, healthOK else { return }
+                guard autoSave, healthOK else { return }   // healthOK 只有手动授权成功才为 true
                 guard let w = scale.weightKg, abs(w - lastSavedLock) > 0.001 else { return }
                 lastSavedLock = w
 
