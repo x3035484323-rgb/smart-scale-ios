@@ -3,7 +3,26 @@ import HealthKit
 
 final class HealthStore {
     static let shared = HealthStore()
-    private let store = HKHealthStore()
+
+    /// 免费签名会把 HealthKit entitlement 剥掉，此时一碰 HKHealthStore 就崩。
+    /// 这里读安装包里的描述文件，确认真的有权限才启用健康功能。
+    static let entitled: Bool = {
+        guard let path = Bundle.main.path(forResource: "embedded", ofType: "mobileprovision"),
+              let data = FileManager.default.contents(atPath: path) else {
+            return false
+        }
+        let text = String(decoding: data, as: UTF8.self)
+        return text.contains("com.apple.developer.healthkit")
+    }()
+
+    private var cachedStore: HKHealthStore?
+
+    private var store: HKHealthStore {
+        if let s = cachedStore { return s }
+        let s = HKHealthStore()
+        cachedStore = s
+        return s
+    }
 
     private var readTypes: Set<HKObjectType> {
         var s = Set<HKObjectType>()
@@ -21,7 +40,7 @@ final class HealthStore {
     }
 
     func requestAuthorization() async -> Bool {
-        guard HKHealthStore.isHealthDataAvailable() else { return false }
+        guard Self.entitled, HKHealthStore.isHealthDataAvailable() else { return false }
         do {
             try await store.requestAuthorization(toShare: writeTypes, read: readTypes)
             return true
@@ -31,6 +50,7 @@ final class HealthStore {
     }
 
     func save(weightKg: Double, bodyFatPercent: Double?, date: Date = Date()) async {
+        guard Self.entitled, HKHealthStore.isHealthDataAvailable() else { return }
         var samples: [HKQuantitySample] = []
 
         if let type = HKQuantityType.quantityType(forIdentifier: .bodyMass) {

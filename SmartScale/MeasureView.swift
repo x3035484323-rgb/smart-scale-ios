@@ -236,7 +236,7 @@ struct MeasureView: View {
 
                 Task {
                     let m = metrics
-                    if matchedIsOwner {
+                    if matchedIsOwner && HealthStore.entitled {
                         await HealthStore.shared.save(weightKg: w, bodyFatPercent: m?.bodyFatPercent)
                     }
                     history.add(MeasurementRecord(at: Date(),

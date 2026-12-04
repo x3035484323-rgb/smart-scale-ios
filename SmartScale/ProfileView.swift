@@ -61,9 +61,10 @@ struct ProfileView: View {
                 }
 
                 Section("苹果健康") {
-                    Button(healthOK ? "已授权" : "请求健康授权（可能失败）") {
+                    Button(healthOK ? "已授权" : "请求健康授权") {
                         Task { healthOK = await HealthStore.shared.requestAuthorization() }
                     }
+                    .disabled(!HealthStore.entitled)
                     Button("把当前读数写进去") {
                         Task {
                             guard let w = scale.weightKg else { hint = "还没读数"; return }
@@ -79,8 +80,10 @@ struct ProfileView: View {
                         }
                     }
                     if !hint.isEmpty { Text(hint).foregroundStyle(.secondary) }
-                    Text("免费签名会把 HealthKit 权限剥掉，这一项在自签版里可能用不了；换个正式开发者签名就正常。")
-                        .font(.caption).foregroundStyle(.secondary)
+                    if !HealthStore.entitled {
+                        Text("这个安装包里没有 HealthKit 权限（免费签名被剥掉了），写入苹果健康用不了；其余功能正常。")
+                            .font(.caption).foregroundStyle(.orange)
+                    }
                 }
 
                 Section("提醒") {
