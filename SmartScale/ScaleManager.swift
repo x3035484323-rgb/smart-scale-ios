@@ -30,8 +30,8 @@ final class ScaleManager: NSObject, ObservableObject {
     @Published var impedance: Double?
     @Published var devices: [CBPeripheral] = []
     @Published var deviceNames: [UUID: String] = [:]
-    /// 调试用：不过滤，全部列出来
-    @Published var showAll = false
+    /// 调试用：不过滤，全部列出来（delegate 在非隔离上下文里读，故不加 @Published）
+    nonisolated(unsafe) var showAll = false
     /// 由界面注入：用第几路 ADC
     var profileChannel = 1
 
@@ -53,9 +53,9 @@ final class ScaleManager: NSObject, ObservableObject {
     private var measureStartedAt: Date?
     private let noDataTimeout: TimeInterval = 10
 
-    static let nameKeywords = ["AFU", "WL-TZ", "TZ-A1"]
-    static let serviceUUID = CBUUID(string: "FFB0")
-    static let notifyUUID = CBUUID(string: "FFB2")
+    nonisolated static let nameKeywords = ["AFU", "WL-TZ", "TZ-A1"]
+    nonisolated static let serviceUUID = CBUUID(string: "FFB0")
+    nonisolated static let notifyUUID = CBUUID(string: "FFB2")
 
     override init() {
         super.init()

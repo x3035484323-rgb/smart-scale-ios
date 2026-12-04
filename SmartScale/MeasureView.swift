@@ -7,6 +7,7 @@ struct MeasureView: View {
     @StateObject private var memberStore = MemberStore()
     @State private var confirmMember: Member?
     @State private var pendingWeight: Double?
+    @State private var showAllDevices = false
     @State private var saved = false
     @State private var healthOK = false
     @State private var autoHint = ""
@@ -87,9 +88,12 @@ struct MeasureView: View {
                         }
                         Button("取消") { scale.stop() }
                     }
-                    Toggle("显示所有蓝牙设备（调试）", isOn: Binding(
-                        get: { scale.showAll },
-                        set: { scale.showAll = $0; scale.devices = []; scale.start() }))
+                    Toggle("显示所有蓝牙设备（调试）", isOn: $showAllDevices)
+                        .onChange(of: showAllDevices) { _, on in
+                            scale.showAll = on
+                            scale.devices = []
+                            scale.start()
+                        }
                     if scale.phase == .locked {
                         Button("再称一次") { scale.reset() }
                     }

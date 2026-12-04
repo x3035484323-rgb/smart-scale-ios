@@ -17,7 +17,7 @@ struct MetricDetailView: View {
                         .foregroundStyle(inRange ? .green : .orange)
                     Text(unit).font(.headline).foregroundStyle(.secondary)
                     Spacer()
-                    Text(inRange ? "标准" : (value < band.lower ? "偏低" : "偏高"))
+                    Text(inRange ? "标准" : (value < band.lowerBound ? "偏低" : "偏高"))
                         .font(.subheadline)
                         .foregroundStyle(inRange ? .green : .orange)
                 }
@@ -27,22 +27,22 @@ struct MetricDetailView: View {
                 HStack {
                     Text("正常范围")
                     Spacer()
-                    Text("\(fmt(band.lower)) – \(fmt(band.upper)) \(unit)")
+                    Text("\(fmt(band.lowerBound)) – \(fmt(band.upperBound)) \(unit)")
                         .foregroundStyle(.secondary)
                 }
                 // 落点条
                 GeometryReader { geo in
                     let w = geo.size.width
-                    let lo = band.lower * 0.6
-                    let hi = band.upper * 1.4
+                    let lo = band.lowerBound * 0.6
+                    let hi = band.upperBound * 1.4
                     let span = max(hi - lo, 0.001)
                     let pos = min(max((value - lo) / span, 0), 1) * w
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.secondary.opacity(0.15))
                         Capsule()
                             .fill(Color.green.opacity(0.25))
-                            .frame(width: w * (band.upper - band.lower) / span)
-                            .offset(x: w * (band.lower - lo) / span)
+                            .frame(width: w * (band.upperBound - band.lowerBound) / span)
+                            .offset(x: w * (band.lowerBound - lo) / span)
                         Circle().fill(inRange ? Color.green : Color.orange)
                             .frame(width: 10, height: 10)
                             .offset(x: pos - 5)
@@ -89,8 +89,8 @@ struct MetricDetailView: View {
     private var inRange: Bool { band.contains(value) }
 
     private var stateText: String {
-        if value < band.lowerBound { return "低于推荐范围，先补上来" }
-        if value > band.upperBound { return "高于推荐范围，需要调整" }
+        if value < band.lowerBoundBound { return "低于推荐范围，先补上来" }
+        if value > band.upperBoundBound { return "高于推荐范围，需要调整" }
         return "在推荐范围内，保持住"
     }
 
@@ -150,8 +150,8 @@ enum MetricKind: String, CaseIterable, Identifiable {
 
     /// 按当前落点给不同建议（偏高 / 标准 / 偏低）
     func tips(for value: Double, band: ClosedRange<Double>, male: Bool) -> [String] {
-        if value < band.lowerBound { return lowTips }
-        if value > band.upperBound { return highTips }
+        if value < band.lowerBoundBound { return lowTips }
+        if value > band.upperBoundBound { return highTips }
         return normalTips
     }
 
