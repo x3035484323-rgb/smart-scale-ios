@@ -1,0 +1,44 @@
+name: SmartScale
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    MARKETING_VERSION: "0.23"
+    CURRENT_PROJECT_VERSION: "23"
+    SWIFT_VERSION: "5.9"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_IDENTITY: ""
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGNING_ALLOWED: "NO"
+
+targets:
+  SmartScale:
+    type: application
+    platform: iOS
+    sources:
+      - path: SmartScale
+    info:
+      path: SmartScale/Info.plist
+      properties:
+        CFBundleDisplayName: 体脂秤
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSBluetoothAlwaysUsageDescription: 连接体脂秤需要蓝牙权限
+        NSBluetoothPeripheralUsageDescription: 连接体脂秤需要蓝牙权限
+        NSHealthShareUsageDescription: 读取身高体重用于计算体成分
+        NSHealthUpdateUsageDescription: 把称重结果写入苹果健康
+    entitlements:
+      path: SmartScale/SmartScale.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.smartscale
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
