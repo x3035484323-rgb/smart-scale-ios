@@ -127,6 +127,21 @@ struct ProfileView: View {
                     if !hint.isEmpty { Text(hint).foregroundStyle(.secondary) }
                 }
 
+                Section("关于") {
+                    HStack {
+                        Text("版本")
+                        Spacer()
+                        Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")
+                            .foregroundStyle(.secondary)
+                    }
+                    HStack {
+                        Text("健康权限")
+                        Spacer()
+                        Text(HealthStore.entitled ? "可用" : "不可用")
+                            .foregroundStyle(HealthStore.entitled ? .green : .orange)
+                    }
+                }
+
                 Section("导入备份") {
                     Text("选一个之前导出的 CSV，合并进本地记录（同一个时间点 + 同一体重算同一条，不会重复）。")
                         .font(.caption).foregroundStyle(.secondary)

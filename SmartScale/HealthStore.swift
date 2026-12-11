@@ -4,16 +4,27 @@ import HealthKit
 final class HealthStore {
     static let shared = HealthStore()
 
-    /// 免费签名会把 HealthKit entitlement 剥掉，此时一碰 HKHealthStore 就崩。
-    /// 这里读安装包里的描述文件，确认真的有权限才启用健康功能。
+    /// 三个条件都满足才启用健康功能：
+    /// 1) 安装包的描述文件里带 HealthKit entitlement
+    /// 2) Info.plist 里有读写权限说明（缺了会被 HealthKit 直接 abort）
+    /// 3) 设备支持健康数据
     static let entitled: Bool = {
-        guard let path = Bundle.main.path(forResource: "embedded", ofType: "mobileprovision"),
-              let data = FileManager.default.contents(atPath: path) else {
-            return false
-        }
-        let text = String(decoding: data, as: UTF8.self)
-        return text.contains("com.apple.developer.healthkit")
+        guard hasHealthKitEntitlement, hasPurposeStrings else { return false }
+        return HKHealthStore.isHealthDataAvailable()
     }()
+
+    private static var hasHealthKitEntitlement: Bool {
+        guard let path = Bundle.main.path(forResource: "embedded", ofType: "mobileprovision"),
+              let data = FileManager.default.contents(atPath: path) else { return false }
+        return String(decoding: data, as: UTF8.self).contains("com.apple.developer.healthkit")
+    }
+
+    private static var hasPurposeStrings: Bool {
+        let info = Bundle.main.infoDictionary ?? [:]
+        let share = info["NSHealthShareUsageDescription"] as? String
+        let update = info["NSHealthUpdateUsageDescription"] as? String
+        return (share?.isEmpty == false) && (update?.isEmpty == false)
+    }
 
     private var cachedStore: HKHealthStore?
 
@@ -40,7 +51,7 @@ final class HealthStore {
     }
 
     func requestAuthorization() async -> Bool {
-        guard Self.entitled, HKHealthStore.isHealthDataAvailable() else { return false }
+        guard Self.entitled else { return false }
         do {
             try await store.requestAuthorization(toShare: writeTypes, read: readTypes)
             return true
@@ -50,7 +61,7 @@ final class HealthStore {
     }
 
     func save(weightKg: Double, bodyFatPercent: Double?, date: Date = Date()) async {
-        guard Self.entitled, HKHealthStore.isHealthDataAvailable() else { return }
+        guard Self.entitled else { return }
         var samples: [HKQuantitySample] = []
 
         if let type = HKQuantityType.quantityType(forIdentifier: .bodyMass) {
